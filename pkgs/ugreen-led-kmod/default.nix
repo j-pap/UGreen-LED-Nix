@@ -8,12 +8,12 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "ugreen-led-kmod";
-  version = "0.3.1";
+  version = "0.3";
 
   src = fetchFromGitHub {
     owner = "miskcoo";
     repo = "ugreen_leds_controller";
-    rev = "0c4b19d397306bd96f69dd838c463db5781f95ea";
+    rev = "0c4b19d397306bd96f69dd838c463db5781f95ea"; # Mar 4, 2026
     hash = "sha256-33ZQ8wMEiOHIo0/88wIWq9my6N0bDK8GczJlajzWTlM=";
   };
   sourceRoot = "${finalAttrs.src.name}/kmod";
@@ -30,9 +30,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   installPhase = ''
     runHook preInstall
-
     install -D led-ugreen.ko -t $out/lib/modules/${kernel.modDirVersion}/extra
-
     runHook postInstall
   '';
 
@@ -40,7 +38,6 @@ stdenv.mkDerivation (finalAttrs: {
     description = "Kernel module for UGREEN's DX/DXP NAS Series LED controller";
     homepage = "https://github.com/miskcoo/ugreen_leds_controller";
     license = lib.licenses.mit;
-    maintainers = with lib.maintainers; [ j-pap ];
     platforms = lib.platforms.linux;
   };
 })

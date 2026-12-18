@@ -8,7 +8,9 @@
   outputs =
     { self, nixpkgs, ... }@inputs:
     let
-      forEachSystem = nixpkgs.lib.genAttrs [ "x86_64-linux" ];
+      forEachSystem = nixpkgs.lib.genAttrs [
+        "x86_64-linux"
+      ] (system: nixpkgs.legacyPackages.${system});
     in
     {
       nixosModules = {
@@ -16,17 +18,19 @@
         ugreen-led = ./modules;
       };
 
-      overlays.default = final: prev: {
-        ugreen-leds = prev.callPackage ./pkgs/ugreen-leds { };
-      };
+      overlays.default =
+        final: prev:
+        let
+          system = final.stdenv.hostPlatform.system;
+        in
+        {
+          ugreen-leds = self.packages.${system}.ugreen-leds;
+        };
 
       # 'nix build .#package' - inputs.ugreen-led.packages.${system}.<package>
-      packages = forEachSystem (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        self.overlays.default pkgs pkgs
-      );
+      packages = builtins.mapAttrs (system: pkgs: {
+        default = self.packages.${system}.ugreen-leds;
+        ugreen-leds = pkgs.callPackage ./pkgs/ugreen-leds { };
+      }) forEachSystem;
     };
 }
